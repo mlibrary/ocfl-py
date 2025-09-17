@@ -1,0 +1,6 @@
+{
+    "name": "Dev Container",
+    "dockerComposeFile": "../compose.yml",
+    "service": "app",
+    "workspaceFolder": "/app",
+}
