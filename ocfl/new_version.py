@@ -162,6 +162,7 @@ class NewVersion():
                      forward_delta=True,
                      dedupe=True,
                      carry_content_forward=False,
+                     overwrite_files=False,
                      old_digest_algorithm=None):
         """Start the new version by adjusting inventory.
 
@@ -201,6 +202,7 @@ class NewVersion():
             carry_content_forward (bool): True to carry forward the state from
                 the last current version as a starting point. False to start
                 with empty version state
+            overwrite_files (bool): True to overwite known files
             old_digest_algorithm (str): Can be used to record the digest
                 algorithm of the previous version so that the root inventory
                 sidecar is cleaned up when writing the new inventory in the
@@ -320,7 +322,10 @@ class NewVersion():
         logging.debug("add(%s %s %s)", src_path, content_path, logical_path)
         # Does this logical path already exist?
         if logical_path in inventory.current_version.logical_paths:
-            raise NewVersionException("Logical path %s already exists in new version %s" % (logical_path, inventory.head))
+            if self.overwrite_content:
+                inventory.current_version.delete_logical_path(logical_path)
+            else:
+                raise NewVersionException("Logical path %s already exists in new version %s" % (logical_path, inventory.head))
         # Work out digest, add to state
         digest = file_digest(src_path, inventory.digest_algorithm, pyfs=self.src_fs)
         if digest in inventory.current_version.state_add_if_not_present():

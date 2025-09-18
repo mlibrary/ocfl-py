@@ -375,7 +375,7 @@ class Object():  # pylint: disable=too-many-public-methods
         logging.info("Created OCFL object %s in %s", self.id, objdir)
         return inventory
 
-    def add_version_with_content(self, objdir="", srcdir=None, metadata=None, abort_if_no_difference=False):
+    def add_version_with_content(self, objdir="", srcdir=None, metadata=None, abort_if_no_difference=False, carry_content_forward=False, overwite_content=False):
         """Update object by adding a new version with content matching srcdir.
 
         Arguments:
@@ -386,6 +386,8 @@ class Object():  # pylint: disable=too-many-public-methods
             metadata (ocfl.VersionMetadata): object applied to all versions
             abort_if_no_difference (bool): if True, do not create a new version if
                 the content of srcdir is the same as the latest version
+            carry_content_foward (bool): if True, carry changes forward
+            overwrite_content (bool): if True, allow known filenames to be updated
 
         Returns:
             ocfl.Inventory: inventory of updated object or None if no new version was created.
@@ -401,7 +403,8 @@ class Object():  # pylint: disable=too-many-public-methods
                                     digest_algorithm=self.digest_algorithm,
                                     fixity=self.fixity,
                                     metadata=metadata,
-                                    carry_content_forward=False)
+                                    carry_content_forward=carry_content_forward,
+                                    overwrite_content=overwite_content)
         # Add files if srcdir is set
         if srcdir is not None:
             nv.add_from_srcdir()
@@ -420,7 +423,8 @@ class Object():  # pylint: disable=too-many-public-methods
                           digest_algorithm=None,
                           fixity=None,
                           metadata=None,
-                          carry_content_forward=True):
+                          carry_content_forward=True,
+                          overwrite_content=True):
         """Start a new version to be added to this object.
 
         Arguments:
@@ -438,6 +442,7 @@ class Object():  # pylint: disable=too-many-public-methods
             carry_content_forward (bool): True to carry forward the state from
                 the last current version as a starting point. False to start
                 with empty version state.
+            overwrite_content (bool): True to update known files.
 
         Returns:
             ocfl.NewVersion: object where the new version will be built before
@@ -514,6 +519,7 @@ class Object():  # pylint: disable=too-many-public-methods
                                        forward_delta=self.forward_delta,
                                        dedupe=self.dedupe,
                                        carry_content_forward=carry_content_forward,
+                                       overwrite_content=overwrite_content,
                                        old_digest_algorithm=old_digest_algorithm)
 
     def write_new_version(self, new_version):
