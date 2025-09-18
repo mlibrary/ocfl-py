@@ -162,7 +162,7 @@ class NewVersion():
                      forward_delta=True,
                      dedupe=True,
                      carry_content_forward=False,
-                     overwrite_files=False,
+                     overwrite_content=False,
                      old_digest_algorithm=None):
         """Start the new version by adjusting inventory.
 
@@ -233,6 +233,7 @@ class NewVersion():
         self.forward_delta = forward_delta
         self.dedupe = dedupe
         self.old_digest_algorithm = old_digest_algorithm
+        self.overwrite_content = overwrite_content
         state = {}
         if spec_version != inventory.spec_version:
             # Check we are upgrading
